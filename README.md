@@ -8,9 +8,9 @@ production image behind the same Nginx gateway as the Spring Boot API.
 
 - Register and authenticate users with JWT access tokens.
 - Browse auctions and filter by `LIVE`, `SCHEDULED`, or `ENDED` status.
-- Create and delete auctions as the seller.
+- Start an auction immediately or schedule it for later; sellers can delete their auctions.
 - Place validated bids while an auction is live.
-- View bid history and receive live price/auction-close events without refreshing.
+- View bid history and receive live start, price, and close events without refreshing.
 - Protect concurrent bids with a Redisson distributed lock and JPA optimistic locking.
 - Use Redis for distributed locking and event delivery; the default local Compose stack runs one backend instance.
 
@@ -18,25 +18,24 @@ production image behind the same Nginx gateway as the Spring Boot API.
 ## Architecture
 
 ```text
-Browser
-  │
-  ▼
-Nginx :80 ───────────────► React/Vite frontend container
-  │
-    ├── /api, /actuator, /swagger-ui, /ws ─► app-2 :8080
-
-  │
-  ├── PostgreSQL 16 (Flyway-managed schema)
-  └── Redis 7 (distributed locks and pub/sub)
+Browser → Nginx :80 ─┬→ React frontend
+                     └→ Spring Boot API :8080 ─┬→ PostgreSQL
+                                                └→ Redis (locks and events)
 ```
 
-Nginx routes the SPA separately from backend paths and supports WebSocket upgrades on `/ws`. The API
-The backend uses PostgreSQL and Redis for persistence, locking, and event delivery. The default Compose
-stack intentionally runs a single backend container; a second instance can be added later for horizontal scaling.
+Nginx serves the SPA and proxies `/api` and `/ws` to Spring Boot. The default Compose stack runs one
+backend instance; Redis pub/sub lets additional instances forward events to their own WebSocket clients.
+
+## Code to show in a presentation
+
+- `src/main/java/com/bidflare/bid/service/BidService.java` — per-auction distributed lock, bid validation, idempotency, optimistic locking, and anti-snipe extension.
+- `src/main/java/com/bidflare/auction/service/AuctionScheduler.java` — scheduled start and close transitions.
+- `src/main/java/com/bidflare/messaging/` — Redis event publication and WebSocket delivery.
+- `src/test/java/com/bidflare/bid/ConcurrencyTest.java` — concurrent bidding test.
 
 ## Quick start with Docker
 
-**Prerequisites:** Docker Engine and Docker Compose v2.
+**Prerequisites:** Docker Engine and Docker Compose v2. Run from the repository root:
 
 ```bash
 docker compose up --build
@@ -49,12 +48,10 @@ Open the application at <http://localhost>. Useful endpoints:
 - Swagger UI: <http://localhost/swagger-ui.html>
 - Frontend health: internal `frontend:80/health`
 
-Stop the stack with `docker compose down`. Add `-v` if you also want to remove the PostgreSQL volume.
-Set a strong JWT secret before sharing a deployment:
+Stop the stack with `docker compose down`. Add `-v` only if you want to delete the PostgreSQL data.
+For a shared deployment, copy `.env.example` to `.env` and replace its JWT secret before starting Compose.
+The `.env` file is ignored by Git.
 
-```bash
-JWT_SECRET="replace-with-a-long-random-secret" docker compose up --build
-```
 
 ## Local frontend development
 
@@ -82,6 +79,8 @@ npm run lint
 npm run build
 ```
 
+On Windows, use `.\mvnw.cmd test` for the backend tests.
+
 ## API overview
 
 All API routes are prefixed with `/api`.
@@ -97,7 +96,9 @@ All API routes are prefixed with `/api`.
 | GET | `/auctions/{id}/bids` | No | Read bid history |
 | POST | `/auctions/{id}/bids` | Yes | Place a bid |
 
-The complete request/response schema is available in Swagger UI. The STOMP SockJS endpoint is `/ws`; bid updates are published to `/topic/auctions/{id}` and auction-close updates to `/topic/auctions/{id}/closed`. Both event types are distributed through Redis.
+The complete request/response schema is available in Swagger UI. The STOMP SockJS endpoint is `/ws`.
+Clients subscribe to `/topic/auctions/{id}` for bids, `/topic/auctions/{id}/started` for the start event,
+and `/topic/auctions/{id}/closed` for the close event. Events are distributed through Redis.
 
 ## Tech stack
 

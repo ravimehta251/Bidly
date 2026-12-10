@@ -1,4 +1,10 @@
-package com.bidflare.auction;
+package com.bidflare.auction.service;
+
+import com.bidflare.auction.model.Auction;
+import com.bidflare.auction.model.AuctionClosedEvent;
+import com.bidflare.auction.model.AuctionStartedEvent;
+import com.bidflare.auction.model.AuctionStatus;
+import com.bidflare.auction.repository.AuctionRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,6 +45,7 @@ public class AuctionScheduler {
             auction.setStatus(AuctionStatus.LIVE);
             auctionRepository.save(auction);
             log.info("Auction {} transitioned SCHEDULED → LIVE", auction.getId());
+            auctionEventPublisher.publish(new AuctionStartedEvent(auction.getId()));
         }
 
         // LIVE → ENDED

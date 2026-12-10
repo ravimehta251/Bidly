@@ -5,6 +5,7 @@ import com.bidflare.auth.dto.AuthResponse;
 import com.bidflare.auth.dto.RegisterRequest;
 import com.bidflare.auction.dto.AuctionResponse;
 import com.bidflare.auction.dto.CreateAuctionRequest;
+import com.bidflare.auction.model.AuctionStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.client.TestRestTemplate;

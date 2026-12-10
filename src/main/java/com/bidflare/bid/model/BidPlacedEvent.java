@@ -1,4 +1,4 @@
-package com.bidflare.bid;
+package com.bidflare.bid.model;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;

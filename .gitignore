@@ -1,0 +1,38 @@
+### Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+*.class
+
+### IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+### Spring Boot
+*.log
+spring.log
+logs/
+
+### Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/*.local
+
+### Environment
+.env
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+### OS
+.DS_Store
+Thumbs.db
+*.swp
+

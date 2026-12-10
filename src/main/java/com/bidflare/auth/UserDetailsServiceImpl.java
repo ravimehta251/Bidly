@@ -1,7 +1,7 @@
 package com.bidflare.auth;
 
-import com.bidflare.user.User;
-import com.bidflare.user.UserRepository;
+import com.bidflare.user.model.User;
+import com.bidflare.user.repository.UserRepository;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

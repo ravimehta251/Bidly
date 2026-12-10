@@ -1,9 +1,13 @@
-package com.bidflare.auction;
+package com.bidflare.auction.service;
+
+import com.bidflare.auction.model.Auction;
+import com.bidflare.auction.model.AuctionStatus;
+import com.bidflare.auction.repository.AuctionRepository;
 
 import com.bidflare.auction.dto.AuctionResponse;
 import com.bidflare.auction.dto.CreateAuctionRequest;
-import com.bidflare.user.User;
-import com.bidflare.user.UserRepository;
+import com.bidflare.user.model.User;
+import com.bidflare.user.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -12,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 
 @Service
 public class AuctionService {
@@ -29,7 +34,12 @@ public class AuctionService {
         User seller = userRepository.findByEmail(sellerEmail)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        if (request.endTime().isBefore(request.startTime()) || request.endTime().isEqual(request.startTime())) {
+        OffsetDateTime now = OffsetDateTime.now();
+        if (request.startTime().isBefore(now.minusMinutes(1))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "startTime must be now or in the future");
+        }
+        OffsetDateTime startTime = request.startTime().isAfter(now) ? request.startTime() : now;
+        if (!request.endTime().isAfter(startTime)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "endTime must be after startTime");
         }
 
@@ -40,9 +50,9 @@ public class AuctionService {
         auction.setStartingPrice(request.startingPrice());
         auction.setMinIncrement(request.minIncrement() != null ? request.minIncrement() : BigDecimal.ONE);
         auction.setCurrentPrice(request.startingPrice());
-        auction.setStartTime(request.startTime());
+        auction.setStartTime(startTime);
         auction.setEndTime(request.endTime());
-        auction.setStatus(AuctionStatus.SCHEDULED);
+        auction.setStatus(startTime.isAfter(now) ? AuctionStatus.SCHEDULED : AuctionStatus.LIVE);
 
         return AuctionResponse.from(auctionRepository.save(auction));
     }

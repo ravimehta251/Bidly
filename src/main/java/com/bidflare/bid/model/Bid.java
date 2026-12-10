@@ -1,7 +1,8 @@
-package com.bidflare.bid;
+package com.bidflare.bid.model;
 
-import com.bidflare.auction.Auction;
-import com.bidflare.user.User;
+import com.bidflare.auction.model.Auction;
+import com.bidflare.user.model.User;
+
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;

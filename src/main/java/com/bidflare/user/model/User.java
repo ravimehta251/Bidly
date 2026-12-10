@@ -1,4 +1,4 @@
-package com.bidflare.user;
+package com.bidflare.user.model;
 
 import jakarta.persistence.*;
 import java.time.OffsetDateTime;

@@ -1,13 +1,19 @@
-package com.bidflare.bid;
+package com.bidflare.bid.service;
 
-import com.bidflare.auction.Auction;
-import com.bidflare.auction.AuctionRepository;
-import com.bidflare.auction.AuctionStatus;
+import com.bidflare.auction.model.Auction;
+import com.bidflare.auction.model.AuctionStatus;
+import com.bidflare.auction.repository.AuctionRepository;
+import com.bidflare.bid.model.Bid;
+import com.bidflare.bid.model.BidPlacedEvent;
+import com.bidflare.bid.repository.BidRepository;
+import com.bidflare.user.model.User;
+import com.bidflare.user.repository.UserRepository;
+
+
 import com.bidflare.bid.dto.BidResponse;
 import com.bidflare.bid.dto.PlaceBidRequest;
 import com.bidflare.messaging.BidEventPublisher;
-import com.bidflare.user.User;
-import com.bidflare.user.UserRepository;
+
 import jakarta.persistence.OptimisticLockException;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;

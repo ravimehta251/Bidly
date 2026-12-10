@@ -1,4 +1,6 @@
-package com.bidflare.bid;
+package com.bidflare.bid.repository;
+
+import com.bidflare.bid.model.Bid;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

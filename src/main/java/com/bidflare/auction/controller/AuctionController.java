@@ -1,4 +1,7 @@
-package com.bidflare.auction;
+package com.bidflare.auction.controller;
+
+import com.bidflare.auction.model.AuctionStatus;
+import com.bidflare.auction.service.AuctionService;
 
 import com.bidflare.auction.dto.AuctionResponse;
 import com.bidflare.auction.dto.CreateAuctionRequest;

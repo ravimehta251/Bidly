@@ -1,7 +1,7 @@
 package com.bidflare.auction.dto;
 
-import com.bidflare.auction.Auction;
-import com.bidflare.auction.AuctionStatus;
+import com.bidflare.auction.model.Auction;
+import com.bidflare.auction.model.AuctionStatus;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;

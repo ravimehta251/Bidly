@@ -1,4 +1,6 @@
-package com.bidflare.bid;
+package com.bidflare.bid.controller;
+
+import com.bidflare.bid.service.BidService;
 
 import com.bidflare.bid.dto.BidResponse;
 import com.bidflare.bid.dto.PlaceBidRequest;

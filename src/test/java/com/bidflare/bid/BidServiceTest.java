@@ -1,16 +1,16 @@
 package com.bidflare.bid;
 
 import com.bidflare.AbstractIntegrationTest;
-import com.bidflare.auction.Auction;
-import com.bidflare.auction.AuctionRepository;
-import com.bidflare.auction.AuctionStatus;
+import com.bidflare.auction.model.Auction;
+import com.bidflare.auction.model.AuctionStatus;
+import com.bidflare.auction.repository.AuctionRepository;
 import com.bidflare.auth.dto.AuthResponse;
 import com.bidflare.auth.dto.RegisterRequest;
 import com.bidflare.bid.dto.BidResponse;
 import com.bidflare.bid.dto.PlaceBidRequest;
-import com.bidflare.user.User;
-import com.bidflare.user.UserRepository;
-import com.bidflare.user.UserRole;
+import com.bidflare.user.model.User;
+import com.bidflare.user.model.UserRole;
+import com.bidflare.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

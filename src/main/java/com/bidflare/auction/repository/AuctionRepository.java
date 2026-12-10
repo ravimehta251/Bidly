@@ -1,4 +1,7 @@
-package com.bidflare.auction;
+package com.bidflare.auction.repository;
+
+import com.bidflare.auction.model.Auction;
+import com.bidflare.auction.model.AuctionStatus;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

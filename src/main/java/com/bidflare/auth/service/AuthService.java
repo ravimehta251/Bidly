@@ -1,11 +1,14 @@
-package com.bidflare.auth;
+package com.bidflare.auth.service;
+
+import com.bidflare.auth.JwtService;
+import com.bidflare.user.model.User;
+import com.bidflare.user.model.UserRole;
+import com.bidflare.user.repository.UserRepository;
 
 import com.bidflare.auth.dto.AuthResponse;
 import com.bidflare.auth.dto.LoginRequest;
 import com.bidflare.auth.dto.RegisterRequest;
-import com.bidflare.user.User;
-import com.bidflare.user.UserRepository;
-import com.bidflare.user.UserRole;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

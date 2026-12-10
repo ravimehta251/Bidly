@@ -29,6 +29,7 @@ const AuctionDetail = () => {
     fetchAuctionData();
     
     // Connect and subscribe to real-time updates
+    let connectedOnce = false;
     stompService.connect(() => {
       stompService.subscribe(`/topic/auctions/${id}`, (message) => {
         setAuction(prev => ({
@@ -46,11 +47,18 @@ const AuctionDetail = () => {
         }, ...prev]);
       });
 
+      stompService.subscribe(`/topic/auctions/${id}/started`, () => {
+        setAuction(prev => prev ? { ...prev, status: 'LIVE' } : prev);
+      });
+
       // Auction-close events use a separate Redis-backed topic.
       stompService.subscribe(`/topic/auctions/${id}/closed`, (message) => {
         setAuction(prev => ({ ...prev, status: 'ENDED' }));
         setClosedData(message);
       });
+
+      if (connectedOnce) fetchAuctionData();
+      connectedOnce = true;
     });
 
     return () => stompService.disconnect();
@@ -99,29 +107,36 @@ const AuctionDetail = () => {
     }
   };
 
-  // Simple countdown hook logic
   const [timeLeft, setTimeLeft] = useState('');
+  const auctionStatus = auction?.status;
+  const auctionStartTime = auction?.startTime;
+  const auctionEndTime = auction?.endTime;
   useEffect(() => {
-    if (!auction?.endTime || auction.status === 'ENDED') return;
-    
-    const interval = setInterval(() => {
+    if (!auctionStatus) return;
+    if (auctionStatus === 'ENDED') {
+      setTimeLeft('Ended');
+      return;
+    }
+
+    const updateCountdown = () => {
       const now = new Date();
-      const end = new Date(auction.endTime);
-      const diff = end - now;
-      
+      const target = new Date(auctionStatus === 'SCHEDULED' ? auctionStartTime : auctionEndTime);
+      const diff = target - now;
+
       if (diff <= 0) {
-        setTimeLeft('Ended');
-        clearInterval(interval);
+        setTimeLeft(auctionStatus === 'SCHEDULED' ? 'Starting...' : 'Ended');
       } else {
         const h = Math.floor(diff / (1000 * 60 * 60));
         const m = Math.floor((diff / 1000 / 60) % 60);
         const s = Math.floor((diff / 1000) % 60);
         setTimeLeft(`${h}h ${m}m ${s}s`);
       }
-    }, 1000);
-    
+    };
+
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
     return () => clearInterval(interval);
-  }, [auction?.endTime, auction?.status]);
+  }, [auctionStartTime, auctionEndTime, auctionStatus]);
 
   if (loading) return <div style={{ padding: '4rem', textAlign: 'center' }}>Loading...</div>;
   if (!auction) return <div style={{ padding: '4rem', textAlign: 'center' }}>Auction not found</div>;

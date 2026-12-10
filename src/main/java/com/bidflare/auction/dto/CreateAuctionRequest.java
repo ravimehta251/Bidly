@@ -9,6 +9,6 @@ public record CreateAuctionRequest(
     String description,
     @NotNull @DecimalMin("0.01") BigDecimal startingPrice,
     @DecimalMin("0.01") BigDecimal minIncrement,
-    @NotNull @Future OffsetDateTime startTime,
+    @NotNull OffsetDateTime startTime,
     @NotNull @Future OffsetDateTime endTime
 ) {}

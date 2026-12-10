@@ -9,8 +9,7 @@ import org.springframework.context.annotation.Primary;
 
 /**
  * Ensures OffsetDateTime / Instant are serialized as ISO-8601 strings (not timestamps)
- * for both REST responses and Redisson JsonJacksonCodec (which picks up the default
- * ObjectMapper from the Spring context).
+ * for REST responses and for Redis event codecs that explicitly use this mapper.
  */
 @Configuration
 public class JacksonConfig {

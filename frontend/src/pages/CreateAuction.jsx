@@ -6,11 +6,12 @@ const CreateAuction = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [startImmediately, setStartImmediately] = useState(true);
   
-  // Set default start time to 5 minutes from now, end time to 1 hour from now
+  // Use a future time when the user chooses to schedule the auction.
   const now = new Date();
   const defaultStart = new Date(now.getTime() + 5 * 60000);
-  const defaultEnd = new Date(now.getTime() + 65 * 60000);
+  const defaultEnd = new Date(now.getTime() + 60 * 60000);
 
   // Helper to format for datetime-local input
   const formatForInput = (d) => {
@@ -32,10 +33,9 @@ const CreateAuction = () => {
     setLoading(true);
 
     try {
-      // Backend expects standard ISO-8601 Strings for OffsetDateTime
       const payload = {
         ...formData,
-        startTime: new Date(formData.startTime).toISOString(),
+        startTime: startImmediately ? new Date().toISOString() : new Date(formData.startTime).toISOString(),
         endTime: new Date(formData.endTime).toISOString(),
         startingPrice: parseFloat(formData.startingPrice),
         minIncrement: parseFloat(formData.minIncrement)
@@ -111,17 +111,21 @@ const CreateAuction = () => {
           </div>
         </div>
 
+        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', fontWeight: 500 }}>
+          <input type="checkbox" checked={startImmediately} onChange={(e) => setStartImmediately(e.target.checked)} />
+          Start immediately
+        </label>
         <div style={{ display: 'flex', gap: '1rem' }}>
-          <div style={{ flex: 1 }}>
+          {!startImmediately && <div style={{ flex: 1 }}>
             <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.9rem', fontWeight: 500 }}>Start Time</label>
-            <input 
-              type="datetime-local" 
-              className="input-field" 
+            <input
+              type="datetime-local"
+              className="input-field"
               value={formData.startTime}
               onChange={(e) => setFormData({...formData, startTime: e.target.value})}
-              required 
+              required
             />
-          </div>
+          </div>}
           <div style={{ flex: 1 }}>
             <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.9rem', fontWeight: 500 }}>End Time</label>
             <input 

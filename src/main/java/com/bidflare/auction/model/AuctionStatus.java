@@ -1,4 +1,4 @@
-package com.bidflare.auction;
+package com.bidflare.auction.model;
 
 public enum AuctionStatus {
     SCHEDULED,

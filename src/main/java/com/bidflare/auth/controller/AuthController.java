@@ -1,4 +1,6 @@
-package com.bidflare.auth;
+package com.bidflare.auth.controller;
+
+import com.bidflare.auth.service.AuthService;
 
 import com.bidflare.auth.dto.AuthResponse;
 import com.bidflare.auth.dto.LoginRequest;

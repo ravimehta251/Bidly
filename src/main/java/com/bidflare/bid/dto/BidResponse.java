@@ -1,6 +1,6 @@
 package com.bidflare.bid.dto;
 
-import com.bidflare.bid.Bid;
+import com.bidflare.bid.model.Bid;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
